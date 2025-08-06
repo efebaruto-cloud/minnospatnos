@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tarih Sayacı">
+    <title>Tarih Sayacı - 11 Temmuz 2023-2027</title>
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiBmaWxsPSIjNENBRjUwIiByeD0iNDAiLz4KPHN2ZyB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgZmlsbD0id2hpdGUiPgo8dGV4dCB4PSI1MCIgeT0iNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSI0MCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPiXimIw8L3RleHQ+Cjwvc3ZnPgo8L3N2Zz4K">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f0f0f0;
+            color: #333;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .theme-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .theme-label {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .theme-select {
+            padding: 8px 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .date-range {
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 50px;
+            background: #E0E0E0;
+            border-radius: 25px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            border-radius: 23px;
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 18px;
+            color: #444;
+            z-index: 10;
+        }
+
+        .button {
+            background: #E8F5E8;
+            color: #2E7D2E;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .button:active {
+            transform: scale(0.98);
+        }
+
+        .button.secondary {
+            background: #E3F2FD;
+            color: #1565C0;
+        }
+
+        .info-display {
+            background: rgba(255,255,255,0.8);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 10px 0;
+            font-size: 17px;
+            line-height: 1.6;
+            white-space: pre-line;
+            min-height: 50px;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .info-display.show {
+            display: block;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .current-time {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Pembe Prenses Teması */
+        body.pink-theme {
+            background: #FFE4E1;
+            color: #8B008B;
+        }
+
+        .pink-theme .progress-fill {
+            background: #FF69B4;
+        }
+
+        .pink-theme .progress-bar {
+            background: #FFE4E1;
+            border-color: #8B008B;
+        }
+
+        .pink-theme .button {
+            background: #FFB6C1;
+            color: #8B008B;
+        }
+
+        .pink-theme .button.secondary {
+            background: #DDA0DD;
+            color: #4B0082;
+        }
+
+        .pink-theme .theme-select {
+            border-color: #FF69B4;
+        }
+
+        .pink-theme .info-display {
+            background: rgba(255,255,255,0.9);
+            border-color: #FF69B4;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .date-range {
+                font-size: 14px;
+            }
+            
+            .progress-text {
+                font-size: 16px;
+            }
+            
+            .button {
+                font-size: 15px;
+                padding: 12px 18px;
+            }
+        }
+
+        /* iPhone Safari özel stilleri */
+        @supports (-webkit-touch-callout: none) {
+            body {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="theme-selector">
+                <span class="theme-label">Tema:</span>
+                <select class="theme-select" id="themeSelect">
+                    <option value="classic">Klasik</option>
+                    <option value="pink">Pembe Prenses</option>
+                </select>
+            </div>
+            
+            <h1 class="title" id="titleText">✨ Tarih Sayacı ✨</h1>
+            <div class="date-range" id="dateRangeText">📅 11 Temmuz 2023 - 11 Temmuz 2027 📅</div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-text" id="progressText">% 0.00</div>
+            </div>
+        </div>
+
+        <button class="button" id="dayButton">📊 Geçen/Kalan Günleri Göster</button>
+        <div class="info-display" id="dayInfo"></div>
+
+        <button class="button secondary" id="detailButton">🔍 Detaylı Bilgi (Saat/Saniye)</button>
+        <div class="info-display" id="detailInfo"></div>
+
+        <div class="current-time" id="currentTime"></div>
+    </div>
+
+    <script>
+        class DateCounter {
+            constructor() {
+                // Safari uyumlu tarih formatı
+                this.startDate = new Date(2023, 6, 11, 0, 0, 0); // Ay 0'dan başlar (6 = Temmuz)
+                this.endDate = new Date(2027, 6, 11, 0, 0, 0);
+                this.totalDuration = this.endDate - this.startDate;
+                this.currentTheme = 'classic';
+                
+                this.initElements();
+                this.initEventListeners();
+                this.updateCounter();
+                
+                // Her saniye güncelle
+                setInterval(() => this.updateCounter(), 1000);
+            }
+            
+            initElements() {
+                this.themeSelect = document.getElementById('themeSelect');
+                this.titleText = document.getElementById('titleText');
+                this.dateRangeText = document.getElementById('dateRangeText');
+                this.progressFill = document.getElementById('progressFill');
+                this.progressText = document.getElementById('progressText');
+                this.dayButton = document.getElementById('dayButton');
+                this.dayInfo = document.getElementById('dayInfo');
+                this.detailButton = document.getElementById('detailButton');
+                this.detailInfo = document.getElementById('detailInfo');
+                this.currentTime = document.getElementById('currentTime');
+            }
+            
+            initEventListeners() {
+                this.themeSelect.addEventListener('change', (e) => {
+                    this.currentTheme = e.target.value;
+                    this.applyTheme();
+                });
+                
+                this.dayButton.addEventListener('click', () => {
+                    this.toggleDayInfo();
+                });
+                
+                this.detailButton.addEventListener('click', () => {
+                    this.toggleDetailInfo();
+                });
+            }
+            
+            calculateProgress() {
+                const now = new Date();
+                
+                if (now < this.startDate) {
+                    return {
+                        percentage: 0,
+                        elapsed: this.startDate - now,
+                        remaining: this.totalDuration
+                    };
+                } else if (now > this.endDate) {
+                    return {
+                        percentage: 100,
+                        elapsed: this.totalDuration,
+                        remaining: 0
+                    };
+                } else {
+                    const elapsed = now - this.startDate;
+                    const remaining = this.endDate - now;
+                    const percentage = (elapsed / this.totalDuration) * 100;
+                    return { percentage, elapsed, remaining };
+                }
+            }
+            
+            updateCounter() {
+                const { percentage, elapsed, remaining } = this.calculateProgress();
+                
+                // Progress bar güncelle
+                this.progressFill.style.width = `${percentage}%`;
+                this.progressText.textContent = `% ${percentage.toFixed(2)}`;
+                
+                // Şu anki zaman
+                const now = new Date();
+                const timeString = now.toLocaleDateString('tr-TR') + ' ' + 
+                                 now.toLocaleTimeString('tr-TR');
+                this.currentTime.textContent = `🕐 Şu anki zaman: ${timeString}`;
+                
+                // Açık olan bilgileri güncelle
+                if (this.dayInfo.classList.contains('show')) {
+                    this.updateDayInfo();
+                }
+                if (this.detailInfo.classList.contains('show')) {
+                    this.updateDetailInfo();
+                }
+            }
+            
+            toggleDayInfo() {
+                if (this.dayInfo.classList.contains('show')) {
+                    this.dayInfo.classList.remove('show');
+                } else {
+                    this.updateDayInfo();
+                    this.dayInfo.classList.add('show');
+                }
+            }
+            
+            updateDayInfo() {
+                const { elapsed, remaining } = this.calculateProgress();
+                const elapsedDays = Math.floor(elapsed / (1000 * 60 * 60 * 24));
+                const remainingDays = Math.ceil(remaining / (1000 * 60 * 60 * 24)); // ceil kullanarak daha doğru sonuç
+                
+                if (this.currentTheme === 'pink') {
+                    this.dayInfo.textContent = `💕 Geçen günler: ${elapsedDays} gün\n💖 Kalan günler: ${remainingDays} gün`;
+                } else {
+                    this.dayInfo.textContent = `✅ Geçen günler: ${elapsedDays} gün\n⏰ Kalan günler: ${remainingDays} gün`;
+                }
+            }
+            
+            toggleDetailInfo() {
+                if (this.detailInfo.classList.contains('show')) {
+                    this.detailInfo.classList.remove('show');
+                } else {
+                    this.updateDetailInfo();
+                    this.detailInfo.classList.add('show');
+                }
+            }
+            
+            updateDetailInfo() {
+                const { elapsed, remaining } = this.calculateProgress();
+                
+                // Güvenli matematik hesaplama
+                const elapsedMs = Math.max(0, elapsed);
+                const remainingMs = Math.max(0, remaining);
+                
+                // Geçen zaman hesapla
+                const elapsedSeconds = Math.floor(elapsedMs / 1000);
+                const elapsedDays = Math.floor(elapsedSeconds / (24 * 3600));
+                const elapsedHours = Math.floor((elapsedSeconds % (24 * 3600)) / 3600);
+                const elapsedMins = Math.floor((elapsedSeconds % 3600) / 60);
+                const elapsedSecs = elapsedSeconds % 60;
+                
+                // Kalan zaman hesapla
+                const remainingSeconds = Math.floor(remainingMs / 1000);
+                const remainingDays = Math.floor(remainingSeconds / (24 * 3600));
+                const remainingHours = Math.floor((remainingSeconds % (24 * 3600)) / 3600);
+                const remainingMins = Math.floor((remainingSeconds % 3600) / 60);
+                const remainingSecs = remainingSeconds % 60;
+                
+                if (this.currentTheme === 'pink') {
+                    this.detailInfo.textContent = 
+                        `💖 GEÇEN ZAMAN:\n${elapsedDays} gün, ${elapsedHours} saat, ${elapsedMins} dakika, ${elapsedSecs} saniye\n\n` +
+                        `🌸 KALAN ZAMAN:\n${remainingDays} gün, ${remainingHours} saat, ${remainingMins} dakika, ${remainingSecs} saniye`;
+                } else {
+                    this.detailInfo.textContent = 
+                        `✨ GEÇEN ZAMAN:\n${elapsedDays} gün, ${elapsedHours} saat, ${elapsedMins} dakika, ${elapsedSecs} saniye\n\n` +
+                        `⏰ KALAN ZAMAN:\n${remainingDays} gün, ${remainingHours} saat, ${remainingMins} dakika, ${remainingSecs} saniye`;
+                }
+            }
+            
+            applyTheme() {
+                if (this.currentTheme === 'pink') {
+                    document.body.className = 'pink-theme';
+                    this.titleText.textContent = '💖 Tarih Sayacı 💖';
+                    this.dateRangeText.textContent = '🌸 11 Temmuz 2023 - 11 Temmuz 2027 🌸';
+                } else {
+                    document.body.className = '';
+                    this.titleText.textContent = '✨ Tarih Sayacı ✨';
+                    this.dateRangeText.textContent = '📅 11 Temmuz 2023 - 11 Temmuz 2027 📅';
+                }
+                
+                // Açık olan bilgileri güncelle
+                if (this.dayInfo.classList.contains('show')) {
+                    this.updateDayInfo();
+                }
+                if (this.detailInfo.classList.contains('show')) {
+                    this.updateDetailInfo();
+                }
+            }
+        }
+        
+        // Uygulama başlat
+        document.addEventListener('DOMContentLoaded', () => {
+            new DateCounter();
+        });
+    </script>
+</head>
+</html>
